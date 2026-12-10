@@ -205,9 +205,9 @@ body {
 .card.fullscreen {
   position: fixed;
   top: 0;
+  bottom: calc(56px + env(safe-area-inset-bottom, 0px));
   left: 0;
   right: 0;
-  bottom: calc(56px + env(safe-area-inset-bottom, 0px));
   z-index: 50;
   border: none;
   border-radius: 0;
@@ -231,3 +231,36 @@ body {
 body.no-scroll { overflow: hidden; }
 
 .bottombar { z-index: 60; }
+
+/* ---------- Draaiknop: alleen op telefoon, alleen in volledig scherm ---------- */
+
+.rotate { display: none; }
+
+@media (max-width: 639px) {
+  .card.fullscreen .rotate {
+    display: inline-block;
+    background: none;
+    border: none;
+    color: var(--text);
+    cursor: pointer;
+    font-size: 18px;
+    padding: 2px 6px;
+  }
+
+  /* Gedraaid: de grafiek ligt liggend op een staand scherm */
+  .card.fullscreen.rotated {
+    top: calc(50% - 28px);
+    left: 50%;
+    bottom: auto;
+    width: calc(100vh - 56px);
+    height: 100vw;
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+}
+
+/* Tekst "Sluiten" alleen op telefoon; op de computer alleen het ✕ */
+.close-text { display: none; }
+
+@media (max-width: 639px) {
+  .card.fullscreen .close-text { display: inline; }
+}

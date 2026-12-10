@@ -57,6 +57,7 @@ function loadWidget(chartEl, symbol) {
 /* ---------- Volledig scherm ---------- */
 
 let fullscreenSymbol = null;
+let fullscreenRotated = false;
 
 function openFullscreen(symbol) {
   fullscreenSymbol = symbol;
@@ -68,6 +69,7 @@ function openFullscreen(symbol) {
 function closeFullscreen(fromHistory = false) {
   if (!fullscreenSymbol) return;
   fullscreenSymbol = null;
+  fullscreenRotated = false;
   document.body.classList.remove('no-scroll');
   if (!fromHistory && history.state && history.state.fullscreen) {
     history.back(); // popstate ruimt de weergave op
@@ -94,8 +96,9 @@ function addCard(symbol) {
   card.innerHTML = `
     <div class="card-head">
       <strong>${symbol}</strong>
+      ${isFs ? '<button class="rotate" title="Draaien" aria-label="Draaien">⟳</button>' : ''}
       <button class="expand" title="Volledig scherm" aria-label="Volledig scherm">⛶</button>
-      <button class="remove${isFs ? ' close-fs' : ''}" title="${isFs ? 'Sluiten' : 'Verwijderen'}" aria-label="${isFs ? 'Sluiten' : 'Verwijderen'}">${isFs ? '✕ Sluiten' : '✕'}</button>
+      <button class="remove${isFs ? ' close-fs' : ''}" title="${isFs ? 'Sluiten' : 'Verwijderen'}" aria-label="${isFs ? 'Sluiten' : 'Verwijderen'}">${isFs ? '✕<span class="close-text"> Sluiten</span>' : '✕'}</button>
     </div>
     <div class="chart"></div>`;
 
@@ -103,7 +106,14 @@ function addCard(symbol) {
     isFs ? closeFullscreen() : removeSymbol(symbol)
   );
   card.querySelector('.expand').addEventListener('click', () => openFullscreen(symbol));
-  if (isFs) card.classList.add('fullscreen');
+  if (isFs) {
+    card.classList.add('fullscreen');
+    if (fullscreenRotated) card.classList.add('rotated');
+    card.querySelector('.rotate').addEventListener('click', () => {
+      fullscreenRotated = !fullscreenRotated;
+      renderAll();
+    });
+  }
   $('grid').appendChild(card);
   loadWidget(card.querySelector('.chart'), symbol);
   updateEmptyMessage();
