@@ -189,3 +189,45 @@ body {
   background: var(--surface-2);
   border-color: var(--accent-border);
 }
+
+/* ---------- Volledig scherm per grafiek ---------- */
+
+.expand {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font: inherit;
+  padding: 2px 6px;
+}
+.expand:hover { color: var(--text); }
+
+.card.fullscreen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+  z-index: 50;
+  border: none;
+  border-radius: 0;
+}
+
+.card.fullscreen .card-head {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 8px);
+  background: var(--surface);
+}
+
+.card.fullscreen .expand { display: none; }
+
+.card.fullscreen .chart {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+
+.card.fullscreen ~ .card { display: none; }
+
+body.no-scroll { overflow: hidden; }
+
+.bottombar { z-index: 60; }

@@ -1,4 +1,4 @@
-const INTERVALS = { '1m': '1', '5m': '5', '15m': '15', '1h': '60', '4h': '240' };
+const INTERVALS = { '1m': '1', '5m': '5', '15m': '15', '1h': '60', '4h': '240', '1d': 'D' };
 const $ = (id) => document.getElementById(id);
 
 const state = {
@@ -54,20 +54,56 @@ function loadWidget(chartEl, symbol) {
   chartEl.appendChild(container);
 }
 
+/* ---------- Volledig scherm ---------- */
+
+let fullscreenSymbol = null;
+
+function openFullscreen(symbol) {
+  fullscreenSymbol = symbol;
+  document.body.classList.add('no-scroll');
+  history.pushState({ fullscreen: symbol }, '');
+  renderAll();
+}
+
+function closeFullscreen(fromHistory = false) {
+  if (!fullscreenSymbol) return;
+  fullscreenSymbol = null;
+  document.body.classList.remove('no-scroll');
+  if (!fromHistory && history.state && history.state.fullscreen) {
+    history.back(); // popstate ruimt de weergave op
+  }
+  renderAll();
+}
+
+// Android-terugknop en browser-terug sluiten het volledige scherm eerst
+window.addEventListener('popstate', () => {
+  if (fullscreenSymbol) closeFullscreen(true);
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && fullscreenSymbol) closeFullscreen();
+});
+
 /* ---------- Kaarten ---------- */
 
 function addCard(symbol) {
+  const isFs = symbol === fullscreenSymbol;
   const card = document.createElement('article');
   card.className = 'card';
   card.dataset.symbol = symbol;
   card.innerHTML = `
     <div class="card-head">
       <strong>${symbol}</strong>
-      <button class="remove" title="Verwijderen" aria-label="Verwijderen">✕</button>
+      <button class="expand" title="Volledig scherm" aria-label="Volledig scherm">⛶</button>
+      <button class="remove${isFs ? ' close-fs' : ''}" title="${isFs ? 'Sluiten' : 'Verwijderen'}" aria-label="${isFs ? 'Sluiten' : 'Verwijderen'}">${isFs ? '✕ Sluiten' : '✕'}</button>
     </div>
     <div class="chart"></div>`;
 
-  card.querySelector('.remove').addEventListener('click', () => removeSymbol(symbol));
+  card.querySelector('.remove').addEventListener('click', () =>
+    isFs ? closeFullscreen() : removeSymbol(symbol)
+  );
+  card.querySelector('.expand').addEventListener('click', () => openFullscreen(symbol));
+  if (isFs) card.classList.add('fullscreen');
   $('grid').appendChild(card);
   loadWidget(card.querySelector('.chart'), symbol);
   updateEmptyMessage();

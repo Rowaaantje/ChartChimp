@@ -18,24 +18,27 @@
     </div>
   </header>
 
-  <section id="addPanel" class="add-panel hidden">
-    <form id="addForm" class="add-form" autocomplete="off">
-      <input id="tickerInput" type="text" placeholder="Ticker, bijv. NASDAQ:NVDA" spellcheck="false" autocapitalize="characters">
-      <button class="btn" type="submit">Toevoegen</button>
-      <button class="btn" type="button" id="cancelBtn">Annuleren</button>
-    </form>
+  <section id="dashboardPage">
+    <section id="addPanel" class="add-panel hidden">
+      <form id="addForm" class="add-form" autocomplete="off">
+        <input id="tickerInput" type="text" placeholder="Ticker, bijv. NASDAQ:NVDA" spellcheck="false" autocapitalize="characters">
+        <button class="btn" type="submit">Toevoegen</button>
+        <button class="btn" type="button" id="cancelBtn">Annuleren</button>
+      </form>
+    </section>
+
+    <main id="grid" class="grid"></main>
+    <p id="emptyMsg" class="empty">Tik op + om een aandeel toe te voegen, bijvoorbeeld NASDAQ:NVDA.</p>
   </section>
 
-  <main id="grid" class="grid"></main>
-  <p id="emptyMsg" class="empty">Tik op + om een aandeel toe te voegen, bijvoorbeeld NASDAQ:NVDA.</p>
-
-  <nav class="bottombar">
+  <nav id="bottombar" class="bottombar">
     <div id="intervals" class="intervals">
       <button data-interval="1m">1m</button>
       <button data-interval="5m">5m</button>
       <button data-interval="15m">15m</button>
       <button data-interval="1h">1u</button>
       <button data-interval="4h">4u</button>
+      <button data-interval="1d">1d</button>
     </div>
   </nav>
 
