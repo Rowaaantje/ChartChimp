@@ -4,20 +4,32 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0b0b0c">
-  <title>Aandelen Dashboard</title>
+  <title>Candlewatch</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="topbar">
-    <strong class="brand">Dashboard</strong>
+    <strong class="brand">Candlewatch</strong>
+    <div class="topbar-actions">
+      <button id="installBtn" class="btn hidden">📲 Installeer</button>
+      <button id="addToggle" class="btn icon-btn" title="Aandeel toevoegen" aria-label="Aandeel toevoegen">+</button>
+    </div>
+  </header>
 
+  <section id="addPanel" class="add-panel hidden">
     <form id="addForm" class="add-form" autocomplete="off">
-      <input id="tickerInput" type="text" placeholder="Ticker, bijv. NASDAQ:NVDA" spellcheck="false">
+      <input id="tickerInput" type="text" placeholder="Ticker, bijv. NASDAQ:NVDA" spellcheck="false" autocapitalize="characters">
       <button class="btn" type="submit">Toevoegen</button>
+      <button class="btn" type="button" id="cancelBtn">Annuleren</button>
     </form>
+  </section>
 
+  <main id="grid" class="grid"></main>
+  <p id="emptyMsg" class="empty">Tik op + om een aandeel toe te voegen, bijvoorbeeld NASDAQ:NVDA.</p>
+
+  <nav class="bottombar">
     <div id="intervals" class="intervals">
       <button data-interval="1m">1m</button>
       <button data-interval="5m">5m</button>
@@ -25,12 +37,7 @@
       <button data-interval="1h">1u</button>
       <button data-interval="4h">4u</button>
     </div>
-
-    <button id="installBtn" class="btn hidden">📲 Installeer app</button>
-  </header>
-
-  <main id="grid" class="grid"></main>
-  <p id="emptyMsg" class="empty">Voeg een aandeel toe, bijvoorbeeld NASDAQ:NVDA of NASDAQ:MSFT.</p>
+  </nav>
 
   <script src="app.js"></script>
   <script>

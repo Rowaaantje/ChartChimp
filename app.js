@@ -63,7 +63,7 @@ function addCard(symbol) {
   card.innerHTML = `
     <div class="card-head">
       <strong>${symbol}</strong>
-      <button class="remove" title="Verwijderen">✕</button>
+      <button class="remove" title="Verwijderen" aria-label="Verwijderen">✕</button>
     </div>
     <div class="chart"></div>`;
 
@@ -80,7 +80,27 @@ function renderAll() {
   updateEmptyMessage();
 }
 
-/* ---------- Watchlist ---------- */
+/* ---------- Toevoegen-paneel ---------- */
+
+function openAddPanel() {
+  $('addPanel').classList.remove('hidden');
+  $('tickerInput').focus();
+}
+
+function closeAddPanel() {
+  $('addPanel').classList.add('hidden');
+  $('tickerInput').value = '';
+}
+
+$('addToggle').addEventListener('click', () => {
+  $('addPanel').classList.contains('hidden') ? openAddPanel() : closeAddPanel();
+});
+
+$('cancelBtn').addEventListener('click', closeAddPanel);
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeAddPanel();
+});
 
 function normalize(input) {
   return input.trim().toUpperCase().replace(/\s+/g, '');
@@ -96,8 +116,10 @@ $('addForm').addEventListener('submit', (e) => {
     save();
     addCard(symbol);
   }
-  $('tickerInput').value = '';
+  closeAddPanel();
 });
+
+/* ---------- Verwijderen ---------- */
 
 function removeSymbol(symbol) {
   state.watchlist = state.watchlist.filter((s) => s !== symbol);
@@ -106,7 +128,7 @@ function removeSymbol(symbol) {
   updateEmptyMessage();
 }
 
-/* ---------- Tijdsbalk ---------- */
+/* ---------- Tijdsintervallen ---------- */
 
 $('intervals').addEventListener('click', (e) => {
   const btn = e.target.closest('button[data-interval]');
