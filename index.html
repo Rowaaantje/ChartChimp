@@ -32,15 +32,29 @@
   </section>
 
   <nav id="bottombar" class="bottombar">
-    <div id="intervals" class="intervals">
-      <button data-interval="1m">1m</button>
-      <button data-interval="5m">5m</button>
-      <button data-interval="15m">15m</button>
-      <button data-interval="1h">1u</button>
-      <button data-interval="4h">4u</button>
-      <button data-interval="1d">1d</button>
+    <div class="bottom-row">
+      <div id="intervals" class="intervals">
+        <button data-interval="1m">1m</button>
+        <button data-interval="5m">5m</button>
+        <button data-interval="15m">15m</button>
+        <button data-interval="1h">1u</button>
+        <button data-interval="4h">4u</button>
+        <button data-interval="1d">1d</button>
+      </div>
+      <button id="studiesToggle" class="more-btn" aria-label="Indicatoren">⋯</button>
     </div>
   </nav>
+
+  <div id="studiesModal" class="modal hidden">
+    <div id="modalBackdrop" class="modal-backdrop"></div>
+    <div class="modal-box" role="dialog" aria-label="Indicatoren">
+      <div class="modal-head">
+        <strong>Indicatoren</strong>
+        <button id="modalClose" class="modal-close" aria-label="Sluiten">✕</button>
+      </div>
+      <div id="studiesChips" class="chips"></div>
+    </div>
+  </div>
 
   <script src="app.js"></script>
   <script>

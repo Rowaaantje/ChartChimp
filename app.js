@@ -1,14 +1,30 @@
 const INTERVALS = { '1m': '1', '5m': '5', '15m': '15', '1h': '60', '4h': '240', '1d': 'D' };
+
+// Indicatoren die gebruikers aan de grafieken kunnen toevoegen (TradingView-studie-ID's)
+const STUDY_OPTIONS = {
+  sma: { short: 'SMA 20', label: 'Voortschrijdend gemiddelde (20)', id: 'MASimple@tv-basicstudies', inputs: { length: 20 } },
+  ema: { short: 'EMA 20', label: 'Exponentieel gemiddelde (20)', id: 'MAExp@tv-basicstudies', inputs: { length: 20 } },
+  rsi: { short: 'RSI', label: 'RSI', id: 'RSI@tv-basicstudies' },
+  macd: { short: 'MACD', label: 'MACD', id: 'MACD@tv-basicstudies' },
+  bb: { short: 'BB', label: 'Bollinger Banden', id: 'BB@tv-basicstudies' },
+  vol: { short: 'Volume', label: 'Volume', id: 'Volume@tv-basicstudies' },
+};
 const $ = (id) => document.getElementById(id);
 
 const state = {
   watchlist: JSON.parse(localStorage.getItem('watchlist') || '[]'),
   interval: localStorage.getItem('interval') || '15m',
+  studies: JSON.parse(localStorage.getItem('studies') || '[]').filter((k) => k !== 'vol'),
 };
+
+let studiesOn = localStorage.getItem('studiesOn') !== 'false';
+
 
 function save() {
   localStorage.setItem('watchlist', JSON.stringify(state.watchlist));
   localStorage.setItem('interval', state.interval);
+  localStorage.setItem('studies', JSON.stringify(state.studies));
+  localStorage.setItem('studiesOn', String(studiesOn));
 }
 
 function updateEmptyMessage() {
@@ -48,11 +64,60 @@ function loadWidget(chartEl, symbol) {
     hide_side_toolbar: true,
     allow_symbol_change: false,
     save_image: false,
+    hide_volume: true,
+    studies: !studiesOn ? [] : state.studies.map((key) => ({
+      id: STUDY_OPTIONS[key].id,
+      inputs: STUDY_OPTIONS[key].inputs || {},
+    })),
   });
 
   container.append(widget, script);
   chartEl.appendChild(container);
 }
+
+/* ---------- Indicatoren: middenvenster via de ⋯-knop ---------- */
+
+function renderStudyChips() {
+  const master = `<button class="chip ${studiesOn ? 'active' : ''}" data-master="1">Aan</button>`;
+  const chips = Object.entries(STUDY_OPTIONS).map(([key, opt]) => {
+    const on = studiesOn && state.studies.includes(key);
+    return `<button class="chip ${on ? 'active' : ''}" data-study="${key}" title="${opt.label}" ${studiesOn ? '' : 'disabled'}>${opt.short}</button>`;
+  });
+  $('studiesChips').innerHTML = [master, ...chips].join('');
+}
+
+function openStudies() {
+  renderStudyChips();
+  $('studiesModal').classList.remove('hidden');
+  history.pushState({ modal: true }, '');
+}
+
+function closeStudies(fromHistory = false) {
+  if ($('studiesModal').classList.contains('hidden')) return;
+  $('studiesModal').classList.add('hidden');
+  if (!fromHistory && history.state && history.state.modal) history.back();
+}
+
+$('studiesChips').addEventListener('click', (e) => {
+  const btn = e.target.closest('button.chip');
+  if (!btn) return;
+  if (btn.dataset.master) {
+    studiesOn = !studiesOn;
+  } else {
+    if (!studiesOn) return;
+    const key = btn.dataset.study;
+    state.studies = state.studies.includes(key)
+      ? state.studies.filter((s) => s !== key)
+      : [...state.studies, key];
+  }
+  save();
+  renderStudyChips();
+  renderAll();
+});
+
+$('studiesToggle').addEventListener('click', openStudies);
+$('modalClose').addEventListener('click', () => closeStudies());
+$('modalBackdrop').addEventListener('click', () => closeStudies());
 
 /* ---------- Volledig scherm ---------- */
 
@@ -79,11 +144,14 @@ function closeFullscreen(fromHistory = false) {
 
 // Android-terugknop en browser-terug sluiten het volledige scherm eerst
 window.addEventListener('popstate', () => {
-  if (fullscreenSymbol) closeFullscreen(true);
+  if (!$('studiesModal').classList.contains('hidden')) closeStudies(true);
+  else if (fullscreenSymbol) closeFullscreen(true);
 });
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && fullscreenSymbol) closeFullscreen();
+  if (e.key !== 'Escape') return;
+  if (!$('studiesModal').classList.contains('hidden')) closeStudies();
+  else if (fullscreenSymbol) closeFullscreen();
 });
 
 /* ---------- Kaarten ---------- */
@@ -106,6 +174,7 @@ function addCard(symbol) {
     isFs ? closeFullscreen() : removeSymbol(symbol)
   );
   card.querySelector('.expand').addEventListener('click', () => openFullscreen(symbol));
+
   if (isFs) {
     card.classList.add('fullscreen');
     if (fullscreenRotated) card.classList.add('rotated');
