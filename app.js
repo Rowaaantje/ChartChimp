@@ -92,10 +92,15 @@ function openStudies() {
   history.pushState({ modal: true }, '');
 }
 
+let ignorePop = 0; // aantal popstate-events dat we zelf veroorzaken (door history.back in het venster)
+
 function closeStudies(fromHistory = false) {
   if ($('studiesModal').classList.contains('hidden')) return;
   $('studiesModal').classList.add('hidden');
-  if (!fromHistory && history.state && history.state.modal) history.back();
+  if (!fromHistory && history.state && history.state.modal) {
+    ignorePop++;
+    history.back();
+  }
 }
 
 $('studiesChips').addEventListener('click', (e) => {
@@ -182,6 +187,10 @@ document.addEventListener('fullscreenchange', () => {
 
 // Android-terugknop en browser-terug sluiten het volledige scherm eerst
 window.addEventListener('popstate', () => {
+  if (ignorePop > 0) { // dit kwam door het sluiten van het venster zelf; het volledige scherm blijft open
+    ignorePop--;
+    return;
+  }
   if (!$('studiesModal').classList.contains('hidden')) closeStudies(true);
   else if (fullscreenSymbol) closeFullscreen(true);
 });
