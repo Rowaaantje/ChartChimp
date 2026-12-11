@@ -61,7 +61,7 @@ function loadWidget(chartEl, symbol) {
     style: '1',
     locale: 'nl',
     hide_top_toolbar: true,
-    hide_side_toolbar: true,
+    hide_side_toolbar: fullscreenSymbol !== symbol,
     allow_symbol_change: false,
     save_image: false,
     hide_volume: true,
@@ -124,11 +124,19 @@ $('modalBackdrop').addEventListener('click', () => closeStudies());
 let fullscreenSymbol = null;
 let fullscreenRotated = false;
 
+function applyFullscreenClasses() {
+  document.querySelectorAll('#grid .card').forEach((card) => {
+    const isFs = card.dataset.symbol === fullscreenSymbol;
+    card.classList.toggle('fullscreen', isFs);
+    card.classList.toggle('rotated', isFs && fullscreenRotated);
+  });
+}
+
 function openFullscreen(symbol) {
   fullscreenSymbol = symbol;
   document.body.classList.add('no-scroll');
   history.pushState({ fullscreen: symbol }, '');
-  renderAll();
+  renderAll(); // laadt de grafiek opnieuw zodat de zijbalk alleen in volledig scherm zichtbaar is
 }
 
 function closeFullscreen(fromHistory = false) {
@@ -164,25 +172,23 @@ function addCard(symbol) {
   card.innerHTML = `
     <div class="card-head">
       <strong>${symbol}</strong>
-      ${isFs ? '<button class="rotate" title="Draaien" aria-label="Draaien">⟳</button>' : ''}
+      <button class="rotate" title="Draaien" aria-label="Draaien">⟳</button>
       <button class="expand" title="Volledig scherm" aria-label="Volledig scherm">⛶</button>
-      <button class="remove${isFs ? ' close-fs' : ''}" title="${isFs ? 'Sluiten' : 'Verwijderen'}" aria-label="${isFs ? 'Sluiten' : 'Verwijderen'}">${isFs ? '✕<span class="close-text"> Sluiten</span>' : '✕'}</button>
+      <button class="remove" title="Verwijderen" aria-label="Verwijderen">✕<span class="close-text"> Sluiten</span></button>
     </div>
     <div class="chart"></div>`;
 
   card.querySelector('.remove').addEventListener('click', () =>
-    isFs ? closeFullscreen() : removeSymbol(symbol)
+    fullscreenSymbol === symbol ? closeFullscreen() : removeSymbol(symbol)
   );
   card.querySelector('.expand').addEventListener('click', () => openFullscreen(symbol));
 
-  if (isFs) {
-    card.classList.add('fullscreen');
-    if (fullscreenRotated) card.classList.add('rotated');
-    card.querySelector('.rotate').addEventListener('click', () => {
-      fullscreenRotated = !fullscreenRotated;
-      renderAll();
-    });
-  }
+  if (isFs) card.classList.add('fullscreen');
+  if (isFs && fullscreenRotated) card.classList.add('rotated');
+  card.querySelector('.rotate').addEventListener('click', () => {
+    fullscreenRotated = !fullscreenRotated;
+    applyFullscreenClasses();
+  });
   $('grid').appendChild(card);
   loadWidget(card.querySelector('.chart'), symbol);
   updateEmptyMessage();

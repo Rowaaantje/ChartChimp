@@ -1,4 +1,4 @@
-const CACHE = 'dashboard-v0.06';
+const CACHE = 'dashboard-v0.07';
 const SHELL = [
   './',
   './index.html',
