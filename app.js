@@ -321,4 +321,15 @@ installBtn.addEventListener('click', async () => {
 
 window.addEventListener('appinstalled', () => installBtn.classList.add('hidden'));
 
+/* ---------- Hoogte van de onderbalk meten, zodat volledig scherm daar precies op aansluit ---------- */
+
+function updateBarHeight() {
+  const h = $('bottombar').offsetHeight;
+  document.documentElement.style.setProperty('--bar-h', h + 'px');
+}
+
+window.addEventListener('resize', updateBarHeight);
+window.addEventListener('orientationchange', updateBarHeight);
+
+updateBarHeight();
 renderAll();
