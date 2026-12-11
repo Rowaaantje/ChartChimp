@@ -122,17 +122,43 @@ $('modalBackdrop').addEventListener('click', () => closeStudies());
 /* ---------- Volledig scherm ---------- */
 
 let fullscreenSymbol = null;
-let fullscreenRotated = false;
 
 function applyFullscreenClasses() {
   document.querySelectorAll('#grid .card').forEach((card) => {
     const isFs = card.dataset.symbol === fullscreenSymbol;
     card.classList.toggle('fullscreen', isFs);
-    card.classList.toggle('rotated', isFs && fullscreenRotated);
   });
 }
 
+// Op telefoon: volledig scherm van de browser + liggend vergrendelen (Android Chrome).
+// Op iPhone en computer werkt dit niet; daar gebeurt niets extra.
+function isPhone() {
+  return window.matchMedia('(max-width: 639px)').matches;
+}
+
+function lockLandscape() {
+  if (!isPhone()) return;
+  try {
+    const request = document.documentElement.requestFullscreen
+      ? document.documentElement.requestFullscreen()
+      : Promise.resolve();
+    Promise.resolve(request)
+      .then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'))
+      .catch(() => {});
+  } catch (e) { /* niet ondersteund */ }
+}
+
+function unlockOrientation() {
+  try {
+    if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+  } catch (e) { /* niet ondersteund */ }
+  if (document.fullscreenElement && document.exitFullscreen) {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+
 function openFullscreen(symbol) {
+  lockLandscape();
   fullscreenSymbol = symbol;
   document.body.classList.add('no-scroll');
   history.pushState({ fullscreen: symbol }, '');
@@ -142,13 +168,17 @@ function openFullscreen(symbol) {
 function closeFullscreen(fromHistory = false) {
   if (!fullscreenSymbol) return;
   fullscreenSymbol = null;
-  fullscreenRotated = false;
+  unlockOrientation();
   document.body.classList.remove('no-scroll');
   if (!fromHistory && history.state && history.state.fullscreen) {
     history.back(); // popstate ruimt de weergave op
   }
   renderAll();
 }
+
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement && fullscreenSymbol) closeFullscreen();
+});
 
 // Android-terugknop en browser-terug sluiten het volledige scherm eerst
 window.addEventListener('popstate', () => {
@@ -172,7 +202,6 @@ function addCard(symbol) {
   card.innerHTML = `
     <div class="card-head">
       <strong>${symbol}</strong>
-      <button class="rotate" title="Draaien" aria-label="Draaien">⟳</button>
       <button class="expand" title="Volledig scherm" aria-label="Volledig scherm">⛶</button>
       <button class="remove" title="Verwijderen" aria-label="Verwijderen">✕<span class="close-text"> Sluiten</span></button>
     </div>
@@ -184,11 +213,6 @@ function addCard(symbol) {
   card.querySelector('.expand').addEventListener('click', () => openFullscreen(symbol));
 
   if (isFs) card.classList.add('fullscreen');
-  if (isFs && fullscreenRotated) card.classList.add('rotated');
-  card.querySelector('.rotate').addEventListener('click', () => {
-    fullscreenRotated = !fullscreenRotated;
-    applyFullscreenClasses();
-  });
   $('grid').appendChild(card);
   loadWidget(card.querySelector('.chart'), symbol);
   updateEmptyMessage();
